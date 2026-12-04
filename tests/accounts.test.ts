@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../src/app.ts'
-import { type Feedback, MAX_SAVED_MESSAGES, type SavedChat } from '../src/contracts.ts'
+import { type Feedback, FeedbackReasonSchema, MAX_SAVED_MESSAGES, type SavedChat } from '../src/contracts.ts'
 import { RateLimiter } from '../src/rate-limit.ts'
 import { fakeAccounts } from './fakes.ts'
 
@@ -279,6 +279,15 @@ describe('feedback', () => {
       reasons: ['wrong_remedy', 'irrelevant_sources'],
       comment: 'Missed Bryonia.',
     })
+  })
+
+  it('keeps every reason an answer can be rated down for', async () => {
+    const { request } = setup()
+    const reasons = [...FeedbackReasonSchema.options]
+
+    const body = feedback({ rating: 'down', reasons })
+    expect((await request('PUT', '/api/feedback/chat-1-1', { body })).status).toBe(204)
+    expect((await read(await request('GET', '/api/chats/chat-1/feedback'))).ratings[1]?.reasons).toEqual(reasons)
   })
 
   it('accepts feedback from pages that send no reasons or comment', async () => {
