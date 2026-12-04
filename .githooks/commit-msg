@@ -1,0 +1,25 @@
+#!/bin/sh
+# Checks a commit message against Conventional Commits v1.0.0, the format release-please reads.
+# Git runs it as the commit-msg hook (git config core.hooksPath .githooks); CI runs it on each
+# commit of a pull request.
+subject=$(grep -v '^#' "$1" | sed -n '/[^[:space:]]/{p;q;}')
+
+case $subject in
+  'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '* | 'amend! '*) exit 0 ;;
+esac
+
+fail() {
+  printf 'commit-msg: %s\n  %s\n' "$1" "$subject" >&2
+  printf '%s\n' 'Write <type>[(scope)][!]: <description>, e.g. "fix(chat): keep the draft after an error".' \
+    'Types: feat fix docs test refactor perf build ci chore style revert. Mark breaking changes with !' \
+    'or a BREAKING CHANGE: footer. The description is imperative: "add", not "added" or "adds".' >&2
+  exit 1
+}
+
+printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|test|refactor|perf|build|ci|chore|style|revert)(\([a-z0-9._/-]+\))?!?: [^[:space:]]' ||
+  fail 'the first line is not a Conventional Commit'
+[ "${#subject}" -le 100 ] || fail 'the first line is longer than 100 characters'
+printf '%s\n' "$subject" | grep -Eiq ': (added|adds|fixed|fixes|updated|updates|removed|removes|changed|changes|improved|improves|refactored|refactors|renamed|renames|deleted|deletes|implemented|implements|created|creates|bumped|bumps|moved|moves) ' &&
+  fail 'the description is not imperative'
+printf '%s\n' "$subject" | grep -Eq '\.$' && fail 'the first line ends with a period'
+exit 0
