@@ -262,7 +262,7 @@ export interface SavedConversation {
 }
 
 const RatingSchema = z.enum(['up', 'down'])
-const FeedbackReasonSchema = z.enum(['wrong_remedy', 'irrelevant_sources', 'missing_information', 'unclear'])
+export const FeedbackReasonSchema = z.enum(['wrong_remedy', 'irrelevant_sources', 'missing_information', 'unclear'])
 
 export const MAX_FEEDBACK_COMMENT_CHARS = 1_000
 
